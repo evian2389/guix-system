@@ -49,6 +49,7 @@ SECRET_NAME=re.compile(r'(?i)^\.env($|\.)|^auth\.json$|\.(pem|key|p12|pfx|kdbx|g
                        r'^\.(netrc|npmrc|pypirc|git-credentials)$|(^|[-_.])(tokens?|secrets?|credentials?|passwords?|passwd)($|[-_.])')
 SECRET_DIRS={'.git','.ssh','.gnupg','.aws','.password-store','.docker','.kube'}
 READ_ROOTS=('work','guix-system')
+REMOTE_READ_ROOTS=('work',)  # Telegram/Matrix may read only ~/work
 
 def request(url,body=None,token=None,timeout=15):
     headers={'Content-Type':'application/json'}
@@ -102,7 +103,7 @@ TOOLS=[
     tool_schema('herdr_agents','Read-only list of Herdr agent panes (id, agent, status, name, cwd).',{},[]),
     tool_schema('herdr_read','Read-only: recent terminal output of the enrolled worker or dispatcher pane only.',
                 {'pane':{'type':'string','enum':['worker','dispatcher']},'lines':{'type':'integer','minimum':1,'maximum':120}},['pane']),
-    tool_schema('read_file','Read-only: read a text file or list a directory below ~/work or ~/guix-system. Secrets, credentials and private MeClaw state are refused. Not available from Telegram.',
+    tool_schema('read_file','Read-only: read a text file or list a directory below ~/work or ~/guix-system. Secrets, credentials and private MeClaw state are refused. From Telegram/Matrix only ~/work is readable.',
                 {'path':{'type':'string','description':'Absolute path.'},'offset':{'type':'integer','minimum':1,'description':'First line, default 1.'},
                  'lines':{'type':'integer','minimum':1,'maximum':400,'description':'Line count, default 200.'}},['path']),
     tool_schema('delegate_codex','Queue one task in the enrolled Herdr Codex worker. Returns a job ID; queued is not completed. permission: default (writes only below ~/work, asks for anything else), project (also writes the project directory, no prompts, sandbox kept) or all (no sandbox, no prompts). project/all start a dedicated one-shot worker and are accepted only when the user\'s own message in this request contains the phrase 프로젝트 권한 허용 / allow-project (project) or 권한 전체 허용 / allow-all (all); never pick them on your own.',
@@ -517,15 +518,15 @@ class App:
         self.store.event('agent_close','unknown','Closed '+who)
         return {'pane':pane,'closed':True,'note':'The agent session and its work are gone.'}
     def read_file(self,args,channel):
-        if channel.startswith(REMOTE_CHANNELS): raise ValueError('read_file is not available from a remote chat')
+        remote=channel.startswith(REMOTE_CHANNELS)
         raw=args.get('path')
         if not isinstance(raw,str) or not raw or '\0' in raw: raise ValueError('Invalid path')
         requested=Path(raw).expanduser()
         if not requested.is_absolute(): raise ValueError('Use an absolute path below ~/work or ~/guix-system')
         path=requested.resolve()  # follows symlinks, so a link cannot escape the roots
-        roots=[(self.home/name).resolve() for name in READ_ROOTS]
+        roots=[(self.home/name).resolve() for name in (REMOTE_READ_ROOTS if remote else READ_ROOTS)]
         root=next((r for r in roots if path==r or r in path.parents),None)
-        if root is None: raise ValueError('Path must be below ~/work or ~/guix-system')
+        if root is None: raise ValueError('Path must be below ~/work' if remote else 'Path must be below ~/work or ~/guix-system')
         private=[(self.store.root/'runtime').resolve(),(self.store.root/'colony').resolve()]
         def hidden(candidate):
             if any(candidate==p or p in candidate.parents for p in private): return True

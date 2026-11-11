@@ -606,8 +606,12 @@ class ReadFileTests(unittest.TestCase):
         (work/'tokenizer.py').write_text('x')  # 'token' inside a word is not a secret name
         self.assertEqual(self.read(work/'tokenizer.py')['lines'],1)
 
-    def test_telegram_channel_cannot_read(self):
-        with self.assertRaises(ValueError): self.read(self.doc,channel='telegram:42')
+    def test_remote_channels_read_only_work(self):
+        self.assertEqual(self.read(self.doc,channel='telegram:42')['lines'],3)
+        self.assertEqual(self.read(self.doc,channel='matrix:abc')['lines'],3)
+        guix=self.home/'guix-system/a.txt';guix.write_text('x')
+        for ch in ('telegram:42','matrix:abc'):
+            with self.assertRaises(ValueError): self.read(guix,channel=ch)
 
     def test_binary_refused_and_secret_values_masked(self):
         blob=self.home/'work/a.bin';blob.write_bytes(b'ab\0cd')

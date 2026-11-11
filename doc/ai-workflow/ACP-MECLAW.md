@@ -73,7 +73,7 @@ working/idle로 표시된다.
   `token=`/`Bearer` 값은 마스킹한다. 거부 대상: `.env*`, `auth.json`, `*.pem|key|p12|pfx|kdbx|gpg|asc`,
   `id_*`, `.netrc`/`.npmrc`/`.pypirc`/`.git-credentials`, 이름에 token·secret·credential·password가
   구분자로 들어간 파일·폴더, `.git`·`.ssh`·`.gnupg`·`.aws` 등 폴더, MeClaw 내부 `runtime/`·`colony/`.
-  **Telegram 채널에서는 사용할 수 없다.** Codex MCP 경로(`/tool`)에도 노출하지 않는다.
+  **Telegram·Matrix 같은 원격 채널에서는 `~/work` 아래만 읽을 수 있다(`~/guix-system`은 거부).** Codex MCP 경로(`/tool`)에도 노출하지 않는다.
 - MeClaw의 Herdr 도구는 읽기 전용이다. `herdr_agents`는 pane 목록·상태만, `herdr_read`는
   enrolled worker/dispatcher pane 출력만 읽으므로 Claude/AGY pane 내용은 읽지 못한다.
 
@@ -113,7 +113,7 @@ working/idle로 표시된다.
 
 ## Telegram
 
-- 허용된 개인 채팅에서 대화·상태 조회·`delegate_codex`·`/job <id>`가 가능하다(`read_file`은 불가).
+- 허용된 개인 채팅에서 대화·상태 조회·`delegate_codex`·`/job <id>`가 가능하다(`read_file`은 `~/work`만).
 - 위임한 job이 `completed`/`failed`/`blocked`/`unknown`이 되면 같은 채팅으로 알림이 온다(상태마다
   최대 1회, 이미 끝난 과거 job은 보내지 않음). `blocked`는 Herdr에서의 승인이 필요하다는 뜻이다.
   알림 본문은 마스킹된 마지막 1500자이며, 완료 여부는 직접 검증해야 한다.
