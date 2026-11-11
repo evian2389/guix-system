@@ -9,3 +9,8 @@ if [ -x /bin/zsh ]; then
 elif [ -x /run/current-system/profile/bin/zsh ]; then
     export SHELL="/run/current-system/profile/bin/zsh"
 fi
+
+# Non-interactive shells (ssh host cmd, e.g. herdr mobile) skip .zshrc, so put the
+# user tool dirs on PATH here; zsh always reads .zshenv.
+typeset -U path
+path=(~/.local/bin ~/.cargo/bin ~/.guix-home/profile/bin ~/.nix-profile/bin $path)
