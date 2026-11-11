@@ -18,6 +18,7 @@
   #:use-module (raynet-guix home-services ollama)     ; For home-ollama-service-type
   #:use-module (raynet-guix home-services microclaw)  ; For home-microclaw-service-type
   #:use-module (raynet-guix home-services meclaw)
+  #:use-module (raynet-guix home-services herdr-core)
   #:use-module (raynet-guix home-services taskwarrior)
   #:use-module (raynet-guix home-services ff2mpv)
   #:use-module (srfi srfi-1)
@@ -151,6 +152,7 @@
               (matrix? #t)))
     (service home-taskwarrior-service-type)
     (service home-ff2mpv-service-type)
+    (service home-herdr-core-service-type)
     ; (service home-dotfiles-service-type
     ;          (home-dotfiles-configuration
     ;           (source-directory (string-append (getcwd) "/src/raynet-guix/users/orka/files"))

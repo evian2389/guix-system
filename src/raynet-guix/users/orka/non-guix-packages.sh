@@ -197,6 +197,13 @@ PYEOF
          curl -fsSL https://herdr.dev/install.sh | sh \
              || echo "Warning: herdr install failed"
      fi
+     # herdr-core (+ `hc`) — runtime that Herdr Mobile talks to; separate from the TUI
+     # above. Static binary, checksum-verified by the official installer; installs to
+     # ~/.local/bin. The home-herdr-core service starts it at login; update with `hc update`.
+     if ! command -v herdr-core &> /dev/null; then
+         curl -fsSL https://releases.herdr.dev/core/install.sh | sh \
+             || echo "Warning: herdr-core install failed"
+     fi
      # Bookokrat — terminal EPUB/PDF/DJVU reader.
      CC=clang CXX=clang++ cargo install bookokrat
      # Miro PDF — native Wayland/X11 PDF viewer.
