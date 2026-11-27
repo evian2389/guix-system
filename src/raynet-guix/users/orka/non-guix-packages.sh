@@ -28,11 +28,15 @@ if command -v nix &> /dev/null; then
     nix_install_if_missing cargo nixpkgs#cargo
     nix_install_if_missing rust-analyzer nixpkgs#rust-analyzer
     nix_install_if_missing wiremix nixpkgs#wiremix
+    nix_install_if_missing anyrun nixpkgs#anyrun
+    nix_install_if_missing zellij nixpkgs#zellij
     nix_install_if_missing yazi nixpkgs#yazi
     # Locale data for Nix-built programs (they ignore Guix's GUIX_LOCPATH).
     nix_install_if_missing glibc-locales nixpkgs#glibcLocales
     nix_install_if_missing bun nixpkgs#bun
-    nix_install_if_missing ripasso-cursive nixpkgs#ripasso-cursive
+    # nixpkgs ripasso-cursive 0.7.0 currently fails to build (libgit2-sys can't find
+    # a system libgit2); don't let that abort the whole script.
+    nix_install_if_missing ripasso-cursive nixpkgs#ripasso-cursive || echo "Warning: ripasso-cursive failed to install, skipping"
     nix_install_if_missing nodejs nixpkgs#nodejs
     nix_install_if_missing overskride nixpkgs#overskride
     nix_install_if_missing emulsion nixpkgs#emulsion
