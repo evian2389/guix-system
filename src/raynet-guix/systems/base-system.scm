@@ -211,7 +211,12 @@
                                                     "-statedir" "/var/lib/tailscale"
                                                     "-verbose" "10")
                                               #:environment-variables
-                                              '("PATH=/run/current-system/profile/sbin:/run/current-system/profile/bin"
+                                              ;; getent must be on PATH: Tailscale SSH uses it to find the
+                                              ;; user's login shell and otherwise falls back to /bin/sh, which
+                                              ;; skips ~/.zshenv (so ~/.local/bin, e.g. hc, is not on PATH).
+                                              (list (string-append "PATH=" #$(file-append glibc "/bin")
+                                                                   ":/run/current-system/profile/sbin"
+                                                                   ":/run/current-system/profile/bin")
                                                 "TS_DEBUG_FIREWALL_MODE=nftables"
                                                 "TS_NO_LOGS_NO_SUPPORT=true")
                                               #:log-file "/var/log/tailscaled.log"))
