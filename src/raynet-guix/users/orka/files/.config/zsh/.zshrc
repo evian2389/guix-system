@@ -128,7 +128,6 @@ fi
   alias lt='eza -aT --color=always --group-directories-first --icons'
   alias element-desktop='element-desktop --password-store=gnome-libsecret'
   alias oculante='flatpak run io.github.woelper.Oculante'
-  alias agy='/home/orka/.local/bin/agy-wrapper'
   alias surreal='/home/orka/.local/bin/surreal-wrapper'
   # tubetui detects kitty graphics via KITTY_WINDOW_ID, which ghostty/herdr-gpui don't set,
   # and it disables thumbnails when HERDR_ENV is present (verified in herdr-gpui).

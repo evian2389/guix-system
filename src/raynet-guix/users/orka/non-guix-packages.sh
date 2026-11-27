@@ -67,6 +67,9 @@ if command -v nix &> /dev/null; then
     fi
 
     # Install Google Antigravity GUI and IDE via Nix Flakes
+    # Antigravity CLI (`agy`): Nix-patched native binary, so herdr detects it by
+    # process name; upgraded with the rest of the Nix profile.
+    nix_install_if_missing antigravity-cli nixpkgs#antigravity-cli
     nix_install_if_missing antigravity-nix github:jacopone/antigravity-nix
     nix_install_if_missing google-antigravity-ide github:jacopone/antigravity-nix#google-antigravity-ide
 
@@ -317,18 +320,9 @@ mkdir -p ~/.local/state/claude-code
 
 corepack enable --install-directory ~/.local/bin pnpm
 
-echo "Updating wrapper scripts with current glibc path..."
-GLIBC_LD=$(readlink -f ~/.guix-home/profile/lib/ld-linux-x86-64.so.2 2>/dev/null)
-if [ -f "$GLIBC_LD" ]; then
-    for wrapper in /home/orka/.local/bin/agy-wrapper; do
-        if [ -f "$wrapper" ]; then
-            sed -i "s|/gnu/store/[a-z0-9]*-glibc-[^/]*/lib/ld-linux-x86-64\.so\.2|$GLIBC_LD|g" "$wrapper"
-            echo "Updated $wrapper -> $GLIBC_LD"
-        fi
-    done
-else
-    echo "Warning: glibc ld-linux not found at $GLIBC_LD, skipping wrapper update"
-fi
+# Antigravity CLI (agy) now comes from nixpkgs (nix_install_if_missing above) and
+# is upgraded by `nix profile upgrade`. Remove the old native install + ld.so wrapper.
+rm -f "$HOME/.local/bin/agy" "$HOME/.local/bin/agy-wrapper"
 
 # DeepTutor Matrix channel (Matrix SDK is not packaged in Guix).
 DEEPTUTOR_MATRIX_PIP="$HOME/work/ai-tutor/.deeptutor-1.7.1-venv/bin/pip"

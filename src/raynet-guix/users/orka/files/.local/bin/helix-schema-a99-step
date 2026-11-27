@@ -210,7 +210,7 @@ next_stage_for(){
     output="$attempt/report.md"
     agy_log="$attempt/agy.log"
     set +e
-    timeout 20m /home/orka/.local/bin/agy-wrapper --sandbox \
+    timeout 20m /home/orka/.nix-profile/bin/agy --sandbox \
       --add-dir "$REPORT_DIR" --add-dir "$FROZEN_HASH" \
       --print-timeout 15m --prompt "$(cat "$attempt/prompt.md")" > "$output" 2> "$agy_log"
     agy_result=$?
@@ -302,7 +302,7 @@ if [[ "$stage" == 77-final-multimodel-adjudication ]]; then
     printf '\n\nFrozen snapshot root: %s\n' "$FROZEN_DIR" >> "$attempt/prompt.md"
     chmod 600 "$attempt/prompt.md"; : > "$attempt/report.md"
     set +e
-    timeout 20m /home/orka/.local/bin/agy-wrapper --sandbox \
+    timeout 20m /home/orka/.nix-profile/bin/agy --sandbox \
       --add-dir "$REPORT_DIR" --add-dir "$FROZEN_DIR" \
       --print-timeout 15m --prompt "$(cat "$attempt/prompt.md")" \
       > "$attempt/report.md" 2> "$attempt/agy.log"
@@ -414,7 +414,7 @@ EOF_SOURCE_MAP
     printf '\n\nRead-only review context: %s\nFrozen snapshot copy: %s/frozen\nSource mapping: %s/SOURCE-MAP.md\n' "$context_dir" "$context_dir" "$context_dir" >> "$attempt/prompt.md"
     chmod 600 "$attempt/prompt.md"; : > "$attempt/report.md"
     set +e
-    (cd "$context_dir" && timeout 20m /home/orka/.local/bin/agy-wrapper --sandbox \
+    (cd "$context_dir" && timeout 20m /home/orka/.nix-profile/bin/agy --sandbox \
       --print-timeout 15m --prompt "$(cat "$attempt/prompt.md")") \
       > "$attempt/report.md" 2> "$attempt/agy.log"
     agy_result=$?; set -e

@@ -16,7 +16,6 @@ fonts/opentype/.uuid
 fonts/truetype/.uuid
 
 # Large binaries
-src/raynet-guix/users/orka/files/.local/bin/agy
 
 # Logs and scratch test files
 __pycache__/
