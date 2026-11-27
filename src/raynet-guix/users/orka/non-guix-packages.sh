@@ -136,6 +136,17 @@ else
     echo "Warning: uv not found. Skipping OKF tooling."
 fi
 
+echo "Installing Taskwarrior <-> Google Tasks sync via uv..."
+# Google Tasks appear in Google Calendar's Tasks view. Keep the bridge isolated
+# from Guix and install only the Google Tasks integration; see the setup guide
+# for OAuth, safe first-run steps, and the dedicated list/tag convention.
+if command -v uv &> /dev/null; then
+    uv tool install --python 3.12 --force "syncall[google,tw]" \
+        || echo "Warning: Taskwarrior Google Tasks sync install failed"
+else
+    echo "Warning: uv not found. Skipping Taskwarrior Google Tasks sync."
+fi
+
 echo "Installing/Updating Rust packages..."
 export PATH="$HOME/.nix-profile/bin:$HOME/.cargo/bin:$PATH"
 

@@ -3,6 +3,8 @@ data.location=~/notes/taskwarrior
 include default.theme
 uda.reminder.type=date
 uda.reminder.label=Reminder
+# Google Tasks bridge: add +gcal to a task to include it in the dedicated
+# Google Tasks list shown in Google Calendar. See optional/taskwarrior-google-tasks/README.md.
 # --- Jira integration (disabled on this machine) ---
 # To enable: see optional/taskwarrior-jira/README.md, then uncomment below.
 # context.jira.read=+jira
