@@ -12,7 +12,7 @@
        (name 'abbe)
        (url "https://codeberg.org/group/guix-modules.git")
        (branch "mainline")
-       (commit "2ec20892ce37022a181c2fd64c428f01d26b2781")
+       (commit "bc416c2b08f7082821b5617aecb79ed03e4c2c78")
        (introduction
         (make-channel-introduction
          "8c754e3a4b49af7459a8c99de130fa880e5ca86a"
@@ -22,17 +22,27 @@
        (name 'pantherx)
        (url "https://codeberg.org/gofranz/panther.git")
        (branch "master")
-       (commit "c79b2e4cbe86d3fb5fe70c6d457416e433df0e16")
+       (commit "798e437245d9ef1d5345b1a4ec9a6f46b8a779b8")
        (introduction
         (make-channel-introduction
          "54b4056ac571611892c743b65f4c47dc298c49da"
          (openpgp-fingerprint
           "A36A D41E ECC7 A871 1003  5D24 524F EB1A 9D33 C9CB"))))
       (channel
+       (name 'saayix)
+       (url "https://codeberg.org/look/saayix")
+       (branch "main")
+       (commit "a9f3814de1f77a10bbcbfcded4f2e52cddb1ecbf")
+       (introduction
+        (make-channel-introduction
+         "12540f593092e9a177eb8a974a57bb4892327752"
+         (openpgp-fingerprint
+          "3FFA 7335 973E 0A49 47FC  0A8C 38D5 96BE 07D3 34AB"))))
+      (channel
        (name 'nonguix)
        (url "https://gitlab.com/nonguix/nonguix")
        (branch "master")
-       (commit "2b2e1002c620ec53115d20c96ecdd2ce7236da25")
+       (commit "57b156aa003e2b6eacf979cac377e4b585bf3a19")
        (introduction
         (make-channel-introduction
          "897c1a470da759236cc11798f4e0a5f7d4d59fbc"
@@ -42,19 +52,9 @@
        (name 'guix)
        (url "https://git.guix.gnu.org/guix.git")
        (branch "master")
-       (commit "72a00b3ed07f7dafdfaeef1659b11eb3961e9448")
+       (commit "505ade83fc62b438c558653dd57f7fb3b197cc8f")
        (introduction
         (make-channel-introduction
          "9edb3f66fd807b096b48283debdcddccfea34bad"
          (openpgp-fingerprint
-          "BBB0 2DDF 2CEA F6A8 0D1D  E643 A2A0 6DF2 A33A 54FA"))))
-      (channel
-       (name 'saayix)
-       (url "https://codeberg.org/look/saayix")
-       (branch "main")
-       (commit "35b12cebcec341313cfa5a76b525378fcc342707")
-       (introduction
-        (make-channel-introduction
-         "12540f593092e9a177eb8a974a57bb4892327752"
-         (openpgp-fingerprint
-          "3FFA 7335 973E 0A49 47FC  0A8C 38D5 96BE 07D3 34AB")))))
+          "BBB0 2DDF 2CEA F6A8 0D1D  E643 A2A0 6DF2 A33A 54FA")))))
