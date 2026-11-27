@@ -24,7 +24,7 @@ CONFIG_DIR := $(SRC_DIR)/raynet-guix
 # this under `sudo`, and the passwordless-guix sudoers rule matches this exact
 # path (a bare `guix` resolves elsewhere and would prompt for a password).
 GUIX_BIN ?= /run/current-system/profile/bin/guix
-GUIX_TM_BASE = GUILE_LOAD_PATH=$(SRC_DIR):$(GUILE_LOAD_PATH) $(GUIX_BIN) time-machine --debug=4 -L $(SRC_DIR)
+GUIX_TM_BASE = GUILE_LOAD_PATH=$(SRC_DIR):$(GUILE_LOAD_PATH) $(GUIX_BIN) time-machine -L $(SRC_DIR)
 
 # Use 'guix time-machine' for reproducible builds based on the lock file.
 # Pass custom module load paths directly to time-machine.
@@ -55,7 +55,7 @@ GUIX_ALT_TM = $(GUIX_TM_BASE) -C $(GUIX_ALT_CHANNELS_FILE) --
 LIVE_SYSTEM_CONFIG ?= $(CONFIG_DIR)/systems/$(DEFAULT_SYSTEM)/configuration.scm
 # --- End General Configuration Variables ---
 
-.PHONY: all init install-system reconfigure-system reconfigure-home install-user-packages channel-update guix-pull clean cow-store target build-live-image target/live-image.iso target/release release-live-image
+.PHONY: all init install-system reconfigure-system reconfigure-home non-guix-packages install-user-packages channel-update guix-pull clean cow-store target build-live-image target/live-image.iso target/release release-live-image
 
 all: reconfigure-system reconfigure-home
 
@@ -77,11 +77,15 @@ reconfigure-home:
 	@echo "Reconfiguring Guix Home for $(DEFAULT_USER)..."
 	$(GUIX_TM) home reconfigure $(CONFIG_DIR)/users/$(DEFAULT_USER)/home.scm
 	$(MAKE) install-user-packages
-	@if [ "$(NON_GUIX_UPDATES)" = 1 ]; then \
-		chmod +x $(CONFIG_DIR)/users/$(DEFAULT_USER)/non-guix-packages.sh; \
-		$(CONFIG_DIR)/users/$(DEFAULT_USER)/non-guix-packages.sh; \
-	fi
+	@if [ "$(NON_GUIX_UPDATES)" = 1 ]; then $(MAKE) non-guix-packages; fi
 	stow --no-folding --adopt -d $(CONFIG_DIR)/users/$(DEFAULT_USER) -t $(HOME) files
+
+# Install/update everything outside Guix (Nix profile incl. agy, flatpak, npm, cargo, ...).
+# Safe to run on its own; it does not touch the Guix Home generation.
+non-guix-packages:
+	@echo "Installing/updating non-Guix packages for $(DEFAULT_USER)..."
+	chmod +x $(CONFIG_DIR)/users/$(DEFAULT_USER)/non-guix-packages.sh
+	$(CONFIG_DIR)/users/$(DEFAULT_USER)/non-guix-packages.sh
 
 install-user-packages:
 	@echo "Installing extra packages for user $(DEFAULT_USER)..."
