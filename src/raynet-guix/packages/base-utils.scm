@@ -51,6 +51,7 @@
   #:use-module (gnu packages web-browsers)     ; for qutebrowser
   #:use-module (gnu packages networking)     ; for blueman
   #:use-module (gnu packages kde-internet)
+  #:use-module (gnu packages kde-utils)       ; kate
   #:use-module (gnu packages compression)     ;
   #:use-module (gnu packages tls)
   #:use-module (gnu packages docker)
@@ -203,6 +204,7 @@
     qutebrowser
     blueman
     kdeconnect
+    kate  ; text editor with printing (Korean works via Qt)
     gnome-keyring
     libsecret
     mcron
