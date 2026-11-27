@@ -260,7 +260,12 @@ table inet filter {
   }
 }
 "))))
-             (service nix-service-type)      ;; Nix
+             (service nix-service-type       ;; Nix
+                      (nix-configuration
+                       (extra-config
+                        ;; Let orka use flake-provided substituters/keys
+                        ;; (e.g. the codex-desktop-linux cachix) without warnings.
+                        (list "trusted-users = root orka\n"))))
              ;; Guix's /etc/profile loops over /etc/profile.d/*.sh; zsh errors
              ;; with "no matches found" when the directory is missing/empty.
              (simple-service 'profile-d-placeholder etc-service-type
