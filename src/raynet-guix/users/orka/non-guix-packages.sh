@@ -51,6 +51,13 @@ if command -v nix &> /dev/null; then
     # ChatGPT/Codex desktop app (official Linux .deb repackaged for Nix). Launch via
     # ~/.local/bin/codex-app, which adds Wayland IME and the Nix-Mesa GPU wiring.
     nix_install_if_missing codex-desktop-linux github:ilysenko/codex-desktop-linux
+    # Herdr App (herdrdev/herdr-app; nixpkgs calls it herdr-desktop). Runs as-is on
+    # Guix: its Nix vulkan-loader finds Guix's radeon ICD via XDG_DATA_DIRS. The
+    # session's XDG_DATA_DIRS lacks ~/.nix-profile/share, so expose the launcher entry.
+    nix_install_if_missing herdr-desktop nixpkgs#herdr-desktop
+    mkdir -p "$HOME/.local/share/applications"
+    ln -sfn "$HOME/.nix-profile/share/applications/herdr-app.desktop" \
+        "$HOME/.local/share/applications/herdr-app.desktop"
     if command -v uv &> /dev/null && [ -x "$HOME/.nix-profile/bin/python3.14" ]; then
         uv tool install -U --python "$HOME/.nix-profile/bin/python3.14" batrachian-toad || true
     fi
