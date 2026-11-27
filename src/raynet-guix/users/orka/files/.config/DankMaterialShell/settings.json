@@ -182,7 +182,7 @@
   "notificationOverlayEnabled": false,
   "dankBarAutoHide": false,
   "dankBarOpenOnOverview": true,
-  "dankBarVisible": false,
+  "dankBarVisible": true,
   "dankBarSpacing": 4,
   "dankBarBottomGap": 0,
   "dankBarInnerPadding": 4,
