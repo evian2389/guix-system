@@ -213,6 +213,19 @@ PYEOF
              "$HOME/.local/bin/claude-wrapper" mcp add --scope user ai-wiki -- "$HOME/.cargo/bin/wiki-mcp" --wiki-root "$HOME/work/ai-wiki"
          fi
      fi
+     # umap: user-understanding map CLI + "understanding-map" agent skill. Built from
+     # the local ai-wiki checkout (the map path is baked in at build time, so build it
+     # from there). The skill is shared through workflow-evolution/skills; `share-skills`
+     # (also run at Guix Home activation) links it into Claude Code, Codex, ~/.agents, agy, MeClaw.
+     if [ -f "$HOME/work/ai-wiki/tools/umap/Cargo.toml" ]; then
+         cargo install --locked --path "$HOME/work/ai-wiki/tools/umap"
+         if [ -d "$HOME/work/workflow-evolution/skills" ]; then
+             ln -sfn ../../ai-wiki/skills/understanding-map "$HOME/work/workflow-evolution/skills/understanding-map"
+             python3 "$(dirname "$0")/files/.local/bin/microclaw-evolve" \
+                 --repository "$HOME/work/workflow-evolution" share-skills \
+                 || echo "Warning: share-skills failed for understanding-map"
+         fi
+     fi
      # herdr self-updates from its own release channel; the crates.io `herdr`
      # crate is a stale 0.1.0 and must not be used.
      if command -v herdr &> /dev/null; then
