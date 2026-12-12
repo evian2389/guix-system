@@ -51,7 +51,13 @@
                (lambda ()
                  (system* #$(file-append python "/bin/python3")
                           #$evolve-script "tick"))
-               "microclaw-evolution")))
+               "microclaw-evolution")
+        ;; New shared skills reach every agent without a manual `share-skills`.
+        #~(job '(next-minute '(15 45))
+               (lambda ()
+                 (system* #$(file-append python "/bin/python3")
+                          #$evolve-script "share-skills"))
+               "microclaw-share-skills")))
 
 ;; The release binary needs Guix's ELF loader wrapper from files/.local/bin.
 (define (home-microclaw-shepherd-service config)
