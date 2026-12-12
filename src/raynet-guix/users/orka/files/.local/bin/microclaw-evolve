@@ -252,7 +252,8 @@ class Workflow:
     def share_skills(self, home=None):
         home = Path.home() if home is None else home
         directories = [self.root / 'microclaw/skills', home / '.agents/skills',
-                       home / '.claude/skills', home / '.gemini/antigravity-cli/skills']
+                       home / '.claude/skills', home / '.codex/skills',
+                       home / '.gemini/antigravity-cli/skills']
         links = []
         for source in sorted((self.root / 'skills').iterdir()):
             if not (source / 'SKILL.md').is_file():

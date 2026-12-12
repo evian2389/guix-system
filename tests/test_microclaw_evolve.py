@@ -321,7 +321,7 @@ class SharedWorkflowTests(unittest.TestCase):
         e.atomic(unrelated, 'existing skill')
         self.w.share_skills(home)
         self.w.share_skills(home)
-        for directory in ('.agents/skills', '.claude/skills', '.gemini/antigravity-cli/skills'):
+        for directory in ('.agents/skills', '.claude/skills', '.codex/skills', '.gemini/antigravity-cli/skills'):
             self.assertEqual((home / directory / 'local-workflow').resolve(), self.w.active.parent.resolve())
         self.assertEqual(unrelated.read_text(), 'existing skill')
 
