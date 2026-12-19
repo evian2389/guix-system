@@ -5,7 +5,7 @@ APP_ID="$1"
 LAUNCH_CMD="$2"
 
 # Get the window ID of the first existing instance matching the app_id
-WINDOW_ID=$(niri msg --json windows | jq -r --arg app_id "$APP_ID" '.[] | select(.app_id == $app_id or .app_id == "zen" or .app_id == "zen-alpha" or .app_id == "app.zen_browser.zen") | .id' | head -n1)
+WINDOW_ID=$(niri msg --json windows | jq -r --arg app_id "$APP_ID" '.[] | select(.app_id == $app_id or ($app_id == "zen" and (.app_id == "zen-alpha" or .app_id == "app.zen_browser.zen"))) | .id' | head -n1)
 
 if [ -n "$WINDOW_ID" ]; then
     # If it exists, pull focus to that window
