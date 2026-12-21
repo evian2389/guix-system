@@ -1,2 +1,4 @@
 #!/usr/bin/env bash
+# Expose system profile libcups.so.2 (appended to Zen's LD_LIBRARY_PATH) so CUPS printers appear in Print dialog.
+export LD_LIBRARY_PATH="/run/current-system/profile/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$HOME/.guix-profiles/orka-extra/bin/zen" "$@"
