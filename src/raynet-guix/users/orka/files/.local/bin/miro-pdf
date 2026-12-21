@@ -1,5 +1,22 @@
 #!/bin/sh
 
+# Auto-detect active Wayland/X11 display when launched from a tty/daemon session.
+if [ -z "$XDG_RUNTIME_DIR" ]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+if [ -z "$WAYLAND_DISPLAY" ] && [ -z "$DISPLAY" ]; then
+    for s in "$XDG_RUNTIME_DIR"/wayland-*; do
+        case "$s" in *.lock) continue ;; esac
+        if [ -S "$s" ]; then
+            export WAYLAND_DISPLAY="${s##*/}"
+            break
+        fi
+    done
+    if [ -z "$WAYLAND_DISPLAY" ] && [ -S /tmp/.X11-unix/X0 ]; then
+        export DISPLAY=:0
+    fi
+fi
+
 # Miro is installed with Cargo. Prefer the Guix Home library set at runtime;
 # otherwise mixed system/profile fontconfig and Pango libraries can conflict.
 exec env LD_LIBRARY_PATH="$HOME/.guix-home/profile/lib:$HOME/.guix-profile/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
