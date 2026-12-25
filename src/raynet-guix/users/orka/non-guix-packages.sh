@@ -84,6 +84,10 @@ if command -v nix &> /dev/null; then
     nix_install_if_missing antigravity-nix github:jacopone/antigravity-nix
     nix_install_if_missing google-antigravity-ide github:jacopone/antigravity-nix#google-antigravity-ide
 
+    # RTK (Rust Token Killer, https://github.com/rtk-ai/rtk) — CLI proxy that
+    # reduces LLM token consumption for coding agents (Claude Code, Codex, etc.).
+    nix_install_if_missing rtk nixpkgs#rtk
+
     # Hermes Agent (NousResearch) — Python agent + TUI, built from its own
     # flake (uv2nix). Native pip/uv installs are fragile on Guix: uv's managed
     # CPython hardcodes /lib64/ld-linux, and a venv bound to a Guix store python
