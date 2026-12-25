@@ -128,6 +128,13 @@ if command -v flatpak &> /dev/null; then
     flatpak install -y flathub com.discordapp.Discord
     # Official Epic Games Launcher Linux preview (not in Guix; kept alongside Guix Heroic).
     flatpak install --user -y flathub com.epicgames.launcher
+    # Unset Guix host paths that do not exist inside the Flatpak sandbox;
+    # otherwise Fontconfig fails and WebKitWebProcess segfaults (black screen).
+    flatpak override --user \
+        --unset-env=FONTCONFIG_FILE \
+        --unset-env=GSETTINGS_SCHEMA_DIR \
+        --unset-env=GTK_DATA_PREFIX \
+        com.epicgames.launcher
     #flatpak install -y flathub art.graphite.Graphite # image editor, not stable
     # Steam: prefer the Guix (nonguix) home-games-service-type. Flatpak Steam disabled —
     # re-enable this (and the home service) once Guix `steam` builds again.
