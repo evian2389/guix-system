@@ -135,6 +135,9 @@ if command -v flatpak &> /dev/null; then
         --unset-env=GSETTINGS_SCHEMA_DIR \
         --unset-env=GTK_DATA_PREFIX \
         com.epicgames.launcher
+    # Refresh the app's own Fontconfig 2.18 cache so it takes priority over any
+    # stale host cache-12 files (Guix store mtime=1 prevents auto-invalidation).
+    flatpak run --command=fc-cache com.epicgames.launcher -f || true
     #flatpak install -y flathub art.graphite.Graphite # image editor, not stable
     # Steam: prefer the Guix (nonguix) home-games-service-type. Flatpak Steam disabled —
     # re-enable this (and the home service) once Guix `steam` builds again.
