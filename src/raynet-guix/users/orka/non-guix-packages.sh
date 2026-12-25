@@ -126,6 +126,8 @@ if command -v flatpak &> /dev/null; then
     flatpak install -y flathub io.github.woelper.Oculante
     flatpak install -y flathub com.usebottles.bottles
     flatpak install -y flathub com.discordapp.Discord
+    # Official Epic Games Launcher Linux preview (not in Guix; kept alongside Guix Heroic).
+    flatpak install --user -y flathub com.epicgames.launcher
     #flatpak install -y flathub art.graphite.Graphite # image editor, not stable
     # Steam: prefer the Guix (nonguix) home-games-service-type. Flatpak Steam disabled —
     # re-enable this (and the home service) once Guix `steam` builds again.
