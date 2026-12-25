@@ -32,13 +32,41 @@
                        (service-extension
                         home-files-service-type
                         (lambda (config)
-                          `((".local/bin/steam"
-                             ,(computed-file "steam-wrapper"
-                                             (with-imported-modules '((guix build utils))
-                                               #~(begin
-                                                   (use-modules (guix build utils))
-                                                   (let ((port (open-output-file #$output)))
-                                                     (display "#!/bin/sh
+                          (let ((heroic-wrapper
+                                 (computed-file "heroic-wrapper"
+                                                (with-imported-modules '((guix build utils))
+                                                  #~(begin
+                                                      (use-modules (guix build utils))
+                                                      (let ((port (open-output-file #$output)))
+                                                        (display "#!/bin/sh
+# for korean input
+export XMODIFIERS=@im=fcitx
+export GTK_IM_MODULE=fcitx
+export QT_IM_MODULE=fcitx
+export SDL_IM_MODULE=fcitx
+export LANG=ko_KR.UTF-8
+
+# Clear Guile load path variables to avoid version/bytecode mismatch on the host
+unset GUILE_LOAD_PATH
+unset GUILE_LOAD_COMPILED_PATH
+
+# Share the host's locale data with the container.
+export GUIX_SANDBOX_EXTRA_SHARES=\"/run/current-system/locale=/usr/lib/locale${GUIX_SANDBOX_EXTRA_SHARES:+:$GUIX_SANDBOX_EXTRA_SHARES}\"
+
+# Use the absolute path to the profile's heroic to avoid recursion
+exec \"$HOME/.guix-home/profile/bin/heroic\" \"$@\"
+" port)
+                                                        (close-port port))
+                                                      (chmod #$output #o555)))))
+                                (heroic-icon
+                                 (file-append heroic "/share/icons/hicolor/256x256/apps/heroic.png")))
+                            `((".local/bin/steam"
+                               ,(computed-file "steam-wrapper"
+                                               (with-imported-modules '((guix build utils))
+                                                 #~(begin
+                                                     (use-modules (guix build utils))
+                                                     (let ((port (open-output-file #$output)))
+                                                       (display "#!/bin/sh
 # for korean input
 export XMODIFIERS=@im=fcitx
 export GTK_IM_MODULE=fcitx
@@ -58,32 +86,26 @@ export LD_LIBRARY_PATH=\"$HOME/guix-system/env/profile/lib:$HOME/.guix-profile/l
 # Use the absolute path to the profile's steam to avoid recursion
 exec \"$HOME/.guix-home/profile/bin/steam\" \"$@\"
 " port)
-                                                     (close-port port))
-                                                   (chmod #$output #o555)))))
-                            (".local/bin/heroic"
-                             ,(computed-file "heroic-wrapper"
-                                             (with-imported-modules '((guix build utils))
+                                                       (close-port port))
+                                                     (chmod #$output #o555)))))
+                              (".local/bin/heroic" ,heroic-wrapper)
+                              (".local/share/icons/hicolor/256x256/apps/heroic.png" ,heroic-icon)
+                              (".local/share/applications/heroic.desktop"
+                               ,(computed-file "heroic.desktop"
                                                #~(begin
-                                                   (use-modules (guix build utils))
-                                                   (let ((port (open-output-file #$output)))
-                                                     (display "#!/bin/sh
-# for korean input
-export XMODIFIERS=@im=fcitx
-export GTK_IM_MODULE=fcitx
-export QT_IM_MODULE=fcitx
-export SDL_IM_MODULE=fcitx
-export LANG=ko_KR.UTF-8
-
-# Clear Guile load path variables to avoid version/bytecode mismatch on the host
-unset GUILE_LOAD_PATH
-unset GUILE_LOAD_COMPILED_PATH
-
-# Share the host's locale data with the container.
-export GUIX_SANDBOX_EXTRA_SHARES=\"/run/current-system/locale=/usr/lib/locale${GUIX_SANDBOX_EXTRA_SHARES:+:$GUIX_SANDBOX_EXTRA_SHARES}\"
-
-# Use the absolute path to the profile's heroic to avoid recursion
-exec \"$HOME/.guix-home/profile/bin/heroic\" \"$@\"
-" port)
-                                                     (close-port port))
-                                                   (chmod #$output #o555))))))))))
+                                                   (call-with-output-file #$output
+                                                     (lambda (port)
+                                                       (format port "[Desktop Entry]
+Name=Heroic Games Launcher
+Comment=An Open Source Launcher for GOG, Epic Games and Amazon Games
+Comment[ko]=Epic Games, GOG, Amazon Games 오픈소스 런처
+Exec=~a %U
+Icon=~a
+Terminal=false
+Type=Application
+StartupWMClass=Heroic
+MimeType=x-scheme-handler/heroic;
+Categories=Game;
+Keywords=Epic;Epic Games;GOG;Amazon;Games;에픽;에픽게임즈;
+" #$heroic-wrapper #$heroic-icon))))))))))))
                 (default-value #f)))
