@@ -15,6 +15,7 @@
 (define (home-games-profile-service config)
   (list
     steam
+    heroic
     mesa
     vulkan-loader
     mesa-utils
@@ -23,7 +24,7 @@
 
 (define-public home-games-service-type
   (service-type (name 'home-games)
-                (description "Packages and configuration for Steam.")
+                (description "Packages and configuration for Steam and Heroic Games Launcher (Epic/GOG/Amazon).")
                 (extensions
                  (list (service-extension
                         home-profile-service-type
@@ -56,6 +57,32 @@ export GUIX_SANDBOX_EXTRA_SHARES=\"/run/current-system/locale=/usr/lib/locale${G
 export LD_LIBRARY_PATH=\"$HOME/guix-system/env/profile/lib:$HOME/.guix-profile/lib:$HOME/.guix-profiles/orka-extra/lib:$LD_LIBRARY_PATH\"
 # Use the absolute path to the profile's steam to avoid recursion
 exec \"$HOME/.guix-home/profile/bin/steam\" \"$@\"
+" port)
+                                                     (close-port port))
+                                                   (chmod #$output #o555)))))
+                            (".local/bin/heroic"
+                             ,(computed-file "heroic-wrapper"
+                                             (with-imported-modules '((guix build utils))
+                                               #~(begin
+                                                   (use-modules (guix build utils))
+                                                   (let ((port (open-output-file #$output)))
+                                                     (display "#!/bin/sh
+# for korean input
+export XMODIFIERS=@im=fcitx
+export GTK_IM_MODULE=fcitx
+export QT_IM_MODULE=fcitx
+export SDL_IM_MODULE=fcitx
+export LANG=ko_KR.UTF-8
+
+# Clear Guile load path variables to avoid version/bytecode mismatch on the host
+unset GUILE_LOAD_PATH
+unset GUILE_LOAD_COMPILED_PATH
+
+# Share the host's locale data with the container.
+export GUIX_SANDBOX_EXTRA_SHARES=\"/run/current-system/locale=/usr/lib/locale${GUIX_SANDBOX_EXTRA_SHARES:+:$GUIX_SANDBOX_EXTRA_SHARES}\"
+
+# Use the absolute path to the profile's heroic to avoid recursion
+exec \"$HOME/.guix-home/profile/bin/heroic\" \"$@\"
 " port)
                                                      (close-port port))
                                                    (chmod #$output #o555))))))))))
