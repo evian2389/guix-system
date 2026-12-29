@@ -8,6 +8,7 @@
   #:use-module (gnu home services dotfiles)
   #:use-module (gnu packages task-management) ; zk and Taskwarrior
   #:use-module (gnu packages gnome) ; Fractal Matrix client
+  #:use-module (gnu packages graphics) ; Blender
   #:use-module (raynet-guix users common)
   #:use-module (raynet-guix home-services games)      ; For home-steam-service-type
   ;; #:use-module (raynet-guix home-services emacs)      ; For home-emacs-config-service-type
@@ -31,7 +32,7 @@
 (define orka-extra-packages
   (append development-tools
           system-tools
-          (list zk fractal taskwarrior tubetui)))
+          (list zk fractal taskwarrior tubetui blender)))
 
 (define orka-home-environment
   (common-home-environment
@@ -130,6 +131,9 @@
                             (cons #$(file-append (@ (gnu packages fonts) font-google-noto-emoji)
                                                  "/share/fonts/truetype")
                                   '("NotoColorEmoji.ttf")))))))
+    (simple-service 'blender-bin-link
+                    home-files-service-type
+                    `((".local/bin/blender" ,(file-append blender "/bin/blender"))))
     (simple-service 'notes-vault-environment
                     home-environment-variables-service-type
                     '(("NOTES_VAULT_DIR" . "$HOME/notes/nvim-vault")
