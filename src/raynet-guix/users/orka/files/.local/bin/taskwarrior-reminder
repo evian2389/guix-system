@@ -20,7 +20,7 @@ CATCH_UP_GRACE = timedelta(minutes=15)
 STATE_RETENTION = timedelta(days=1)
 ALL_DAY_HOUR = 9
 STATE_FILE = Path.home() / ".local/state/taskwarrior-reminder/notified.json"
-NOTIFY_SEND = Path(shutil.which("notify-send") or "/usr/bin/notify-send")
+NOTIFY_SEND = Path(shutil.which("notify-send") or str(Path.home() / ".guix-extra-audio/bin/notify-send"))
 
 
 @dataclass(frozen=True)

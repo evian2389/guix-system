@@ -1,7 +1,2 @@
-(job '(next-minute (range 0 60 30))
-     "rclone sync ~/notes/ gd-notes:notes")
-;;(job '(next-minute (range 0 60 30))
-      ;; (lambda ()
-      ;;   (system* "rclone sync ~/notes/ gd-notes:notes")
-      ;;   )
-      ;; "sync-gd-notes")
+;; Disabled until the local and remote notes have been compared manually.
+;; The former rclone sync job could delete remote-only files.
