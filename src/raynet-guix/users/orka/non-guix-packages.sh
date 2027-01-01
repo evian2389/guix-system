@@ -26,6 +26,10 @@ if command -v nix &> /dev/null; then
     nix profile upgrade --extra-experimental-features "nix-command flakes" --impure --all || true
 
     nix_install_if_missing hyprlax nixpkgs#hyprlax
+    nix_install_if_missing swaywardlock github:swayward-wm/swaywardlock
+    # Chromecast controls and URL casting, kept outside the Guix package set.
+    nix_install_if_missing go-chromecast nixpkgs#go-chromecast
+    nix_install_if_missing catt nixpkgs#catt
     # Install the non-Guix Rust toolchain before installing Cargo applications.
     nix_install_if_missing rustc nixpkgs#rustc
     nix_install_if_missing cargo nixpkgs#cargo
@@ -51,6 +55,8 @@ if command -v nix &> /dev/null; then
     nix_install_if_missing python314 nixpkgs#python314
     nix_install_if_missing xclip nixpkgs#xclip
     nix_install_if_missing wl-clipboard nixpkgs#wl-clipboard
+    nix_install_if_missing ratarmount nixpkgs#ratarmount
+    nix_install_if_missing lightcraft nixpkgs#lightcraft
     # ChatGPT/Codex desktop app (official Linux .deb repackaged for Nix). Launch via
     # ~/.local/bin/codex-app, which adds Wayland IME and the Nix-Mesa GPU wiring.
     nix_install_if_missing codex-desktop-linux github:ilysenko/codex-desktop-linux
@@ -61,18 +67,64 @@ if command -v nix &> /dev/null; then
     mkdir -p "$HOME/.local/share/applications"
     ln -sfn "$HOME/.nix-profile/share/applications/herdr-app.desktop" \
         "$HOME/.local/share/applications/herdr-app.desktop"
+    # Herdr App labels terminal panes from the foreground process name. The
+    # MeClaw launchers `mm` and `tm` exec their real TUI clients, so teach the
+    # app to keep those client processes under the familiar frontend names.
+    mkdir -p "$HOME/.config/herdr-app"
+    python3 - "$HOME/.config/herdr-app/programs.json" <<'PY'
+import json
+import os
+import sys
+
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as f:
+        config = json.load(f)
+except FileNotFoundError:
+    config = {}
+
+programs = config.setdefault("programs", {})
+programs.setdefault("mm", {}).update({
+    "name": "Martty (MeClaw)",
+    # `meclaw` is the ACP agent name reported to Herdr; `martty` is the client.
+    "match": ["martty", "meclaw"],
+})
+# Herdr resolves Node scripts by their entrypoint basename (`martty-cli`).
+programs.setdefault("martty-cli", {}).update({
+    "name": "Martty (MeClaw)",
+})
+programs.setdefault("tm", {}).update({
+    "name": "Toad (MeClaw)",
+    "match": ["toad"],
+})
+# Martty is a Node entrypoint. Resolve the script name before applying its aliases.
+interpreters = config.setdefault("interpreters", [])
+if "node" not in interpreters:
+    interpreters.append("node")
+tmp = path + ".tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(config, f, ensure_ascii=False, indent=2)
+    f.write("\n")
+os.replace(tmp, path)
+PY
     if command -v uv &> /dev/null && [ -x "$HOME/.nix-profile/bin/python3.14" ]; then
         uv tool install -U --python "$HOME/.nix-profile/bin/python3.14" batrachian-toad || true
     fi
 
     if command -v npm &> /dev/null; then
         npm config set prefix ~/.npm-global
-        npm install -g @anthropic-ai/claude-code
+        npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code
+        # The active Guix launcher uses Claude's native self-updating install;
+        # refreshing the npm package alone does not update that executable.
+        if [ -x "$HOME/.local/bin/claude-wrapper" ]; then
+            "$HOME/.local/bin/claude-wrapper" update \
+                || echo "Warning: native Claude Code update failed or skipped"
+        fi
         # OpenAI Codex CLI — native install (not in Guix at the pinned rev; the
         # official package builds from source and OOM-kills rustc here). The npm
         # package ships a static musl binary, so it runs on Guix without a
         # loader wrapper; herdr detects it by process name (`codex`).
-        npm install -g @openai/codex
+        npm install -g --allow-scripts=@openai/codex @openai/codex
         npm install -g ctx7
         # Martty: ACP terminal client (alternative to Toad) for the MeClaw shim.
         npm install -g martty
@@ -124,6 +176,7 @@ echo "Installing/Updating Flatpak packages..."
 if command -v flatpak &> /dev/null; then
     # Add flathub if not already present
     flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo || true
+    flatpak update --user -y
     flatpak install -y flathub com.saivert.pwvucontrol
     flatpak install -y flathub com.google.Chrome
     flatpak install -y flathub io.github.woelper.Oculante
@@ -180,16 +233,21 @@ if command -v cargo &> /dev/null; then
      # xtask ; steel scheme is available in cargo repo
      # cargo xtask install
      # cargo install satty
-     cargo install pi-discord-rs
-     cargo install cargo-watch   # not in Guix — file watcher for cargo
-     cargo install --git https://github.com/e-tho/bzmenu
-     cargo install zeekstd_cli
-     cargo install taskwarrior-tui   # not in Guix — TUI for Taskwarrior
+     cargo install --force pi-discord-rs
+     cargo install --force cargo-watch   # not in Guix — file watcher for cargo
+     cargo install --force --git https://github.com/e-tho/bzmenu
+     cargo install --force zeekstd_cli
+     cargo install --force taskwarrior-tui   # not in Guix — TUI for Taskwarrior
      # Mail stack (Gmail later): himalaya CLI + sirup (pre-authenticated IMAP/SMTP
      # sockets). Installed via cargo first; himalaya is also in Guix (px channel).
-     cargo install --locked himalaya
-     cargo install --locked --git https://github.com/pimalaya/sirup.git sirup
-     cargo install --locked ortie   # OAuth 2.0 token manager (Gmail XOAUTH2 / Outlook) for himalaya + sirup
+     cargo install --force --locked himalaya
+     cargo install --force --locked --git https://github.com/pimalaya/sirup.git sirup
+     cargo install --force --locked ortie   # OAuth 2.0 token manager (Gmail XOAUTH2 / Outlook) for himalaya + sirup
+     # Robrix — Matrix chat client (Makepad + Robius); crates.io only has a 0.0.1-pre-alpha placeholder.
+     cargo install --force --locked --git https://github.com/project-robius/robrix
+     # DesignCraft — Rust page layout & publishing app; upstream flake.nix fails
+     # cargoSetupPostPatchHook on egui_demo_lib, so build directly via Cargo.
+     cargo install --force --locked --git https://github.com/storytold/designcraft --tag v0.23.0 designcraft
      # ai-wiki read-only MCP server (file based, stdio). Built from the local
      # ai-wiki checkout and registered as "ai-wiki" for Codex and Claude Code.
      if [ -f "$HOME/work/ai-wiki/agents/wiki-mcp/Cargo.toml" ]; then
@@ -254,27 +312,31 @@ PYEOF
          curl -fsSL https://herdr.dev/install.sh | sh \
              || echo "Warning: herdr install failed"
      fi
-     # herdr-core (+ `hc`) — runtime that Herdr Mobile talks to; separate from the TUI
-     # above. Static binary, checksum-verified by the official installer; installs to
-     # ~/.local/bin. The home-herdr-core service starts it at login; update with `hc update`.
+    # herdr-core (+ `hc`) — runtime that Herdr Mobile talks to; separate from the TUI
+    # above. Static binary, checksum-verified by the official installer; installs to
+    # ~/.local/bin. Guix Home manages the daemon service; `hc update` refreshes its binary.
      if ! command -v herdr-core &> /dev/null; then
          curl -fsSL https://releases.herdr.dev/core/install.sh | sh \
              || echo "Warning: herdr-core install failed"
+    elif command -v hc &> /dev/null; then
+        hc update || echo "Warning: herdr-core update failed or skipped"
+    else
+        echo "Warning: hc update command not found; skipping herdr-core update"
      fi
      # Bookokrat — terminal EPUB/PDF/DJVU reader.
-     CC=clang CXX=clang++ cargo install bookokrat
-     # Miro PDF — native Wayland/X11 PDF viewer.
-     # Bindgen needs libclang, which is in the Clang store input rather than
-     # necessarily exposed in the active profile's library path.
-     LIBCLANG_PATH="$(dirname "$(readlink -f "$(clang -print-file-name=libclang.so)")")"
-     CC=clang CXX=clang++ LIBCLANG_PATH="$LIBCLANG_PATH" \
-         CARGO_BUILD_JOBS=1 cargo install miro-pdf
+     CC=clang CXX=clang++ cargo install --force bookokrat
+     # Miro PDF — native Wayland/X11 PDF viewer. Disabled because its build
+     # currently requires gdk-pixbuf-2.0 development files unavailable here.
+     # Re-enable after adding that native build dependency to the environment.
+     # LIBCLANG_PATH="$(dirname "$(readlink -f "$(clang -print-file-name=libclang.so)")")"
+     # CC=clang CXX=clang++ LIBCLANG_PATH="$LIBCLANG_PATH" \
+     #     CARGO_BUILD_JOBS=1 cargo install --force miro-pdf
      # hermes-agent-cli removed: hermes-agent-cli-core 1.14.19 fails to build on
      # Unix (broken fs::Permissions usage in auth.rs, missing libc dep — it's a
      # Windows-first crate). Use kerux below instead.
      # kerux — "hermes-rs", a self-contained Rust AI agent runtime (`kerux` binary).
      # Not published to crates.io; workspace crate, MSRV 1.86.
-     cargo install --git https://github.com/eikarna/kerux kerux-cli
+     cargo install --force --git https://github.com/eikarna/kerux kerux-cli
      # MicroClaw's server CLI is distributed as a release binary, not a
      # crates.io executable. Keep the ELF binary out of PATH and expose it via
      # the Guix-compatible wrapper installed from files/.local/bin/microclaw.
