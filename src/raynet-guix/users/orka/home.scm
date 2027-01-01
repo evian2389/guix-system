@@ -9,6 +9,11 @@
   #:use-module (gnu packages task-management) ; zk and Taskwarrior
   #:use-module (gnu packages gnome) ; Fractal Matrix client
   #:use-module (gnu packages graphics) ; Blender
+  #:use-module (gnu packages inkscape)
+  #:use-module (gnu packages rust-apps) ; hyperfine and watchexec
+  #:use-module (gnu packages video) ; OBS Studio
+  #:use-module (gnu packages kde-graphics) ; Krita
+  #:use-module (gnu packages kde-multimedia) ; Kdenlive
   #:use-module (raynet-guix users common)
   #:use-module (raynet-guix home-services games)      ; For home-steam-service-type
   ;; #:use-module (raynet-guix home-services emacs)      ; For home-emacs-config-service-type
@@ -32,7 +37,7 @@
 (define orka-extra-packages
   (append development-tools
           system-tools
-          (list zk fractal taskwarrior tubetui blender)))
+          (list zk fractal taskwarrior tubetui blender inkscape hyperfine watchexec obs krita kdenlive)))
 
 (define orka-home-environment
   (common-home-environment
@@ -134,6 +139,14 @@
     (simple-service 'blender-bin-link
                     home-files-service-type
                     `((".local/bin/blender" ,(file-append blender "/bin/blender"))))
+    (simple-service 'graphics-tools-bin-links
+                    home-files-service-type
+                    `((".local/bin/inkscape" ,(file-append inkscape "/bin/inkscape"))
+                      (".local/bin/hyperfine" ,(file-append hyperfine "/bin/hyperfine"))
+                      (".local/bin/watchexec" ,(file-append watchexec "/bin/watchexec"))
+                      (".local/bin/obs" ,(file-append obs "/bin/obs"))
+                      (".local/bin/krita" ,(file-append krita "/bin/krita"))
+                      (".local/bin/kdenlive" ,(file-append kdenlive "/bin/kdenlive"))))
     (simple-service 'notes-vault-environment
                     home-environment-variables-service-type
                     '(("NOTES_VAULT_DIR" . "$HOME/notes/nvim-vault")
