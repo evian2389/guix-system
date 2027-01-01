@@ -4,6 +4,9 @@
 
 set -e
 
+# Install the pinned static release without upstream auto-configuration.
+bash "$(dirname "$0")/installers/codebase-memory-mcp.sh"
+
 echo "Installing/Updating Nix packages..."
 if command -v nix &> /dev/null; then
     export NIXPKGS_ALLOW_UNFREE=1

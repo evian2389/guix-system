@@ -11,11 +11,12 @@ home reconfiguration and keeps its 336 MiB executable out of `/tmp`.
 - User command: `~/.local/bin/codebase-memory-mcp`, a symlink to that version.
 - The upstream MIT license and third-party notices are beside the executable.
 
-To reproduce, download the exact archive to disk, verify its SHA-256 against the
-value above, extract only `codebase-memory-mcp`, `LICENSE`, and
-`THIRD_PARTY_NOTICES.md`, and place them in the versioned directory. Create the
-symlink only after checking that it does not already exist. Never execute the
-archive's `install.sh` or the executable's `install` command for this setup.
+The project non-Guix installation script calls `installers/codebase-memory-mcp.sh`.
+The installer verifies the pinned archive hash, extracts only the executable and
+notices, and refuses to overwrite a different installation or command. It does
+not execute upstream `install.sh` or the executable's `install` command. To
+install only this tool, run `bash src/raynet-guix/users/orka/installers/codebase-memory-mcp.sh`
+from the repository root; the full non-Guix script also changes other packages.
 
 To remove this installation, remove the symlink after verifying its target, then
 remove the versioned directory. This does not remove any separately created
