@@ -128,6 +128,13 @@ if command -v flatpak &> /dev/null; then
     flatpak install -y flathub com.google.Chrome
     flatpak install -y flathub io.github.woelper.Oculante
     flatpak install -y flathub com.usebottles.bottles
+    # Guix host CA and GUI paths do not exist in the Flatpak sandbox.
+    flatpak override --user \
+        --unset-env=SSL_CERT_FILE --unset-env=SSL_CERT_DIR \
+        --unset-env=CURL_CA_BUNDLE --unset-env=REQUESTS_CA_BUNDLE \
+        --unset-env=GIT_SSL_CAINFO --unset-env=FONTCONFIG_FILE \
+        --unset-env=FONTCONFIG_PATH --unset-env=GSETTINGS_SCHEMA_DIR \
+        --unset-env=GTK_DATA_PREFIX com.usebottles.bottles
     flatpak install -y flathub com.discordapp.Discord
     # Official Epic Games Launcher Linux preview (not in Guix; kept alongside Guix Heroic).
     flatpak install --user -y flathub com.epicgames.launcher
