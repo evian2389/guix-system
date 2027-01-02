@@ -4,6 +4,9 @@
 
 set -e
 
+# Install the pinned document converter without MCP registration or plugins.
+bash "$(dirname "$0")/installers/markitdown.sh"
+
 echo "Installing/Updating Nix packages..."
 if command -v nix &> /dev/null; then
     export NIXPKGS_ALLOW_UNFREE=1
